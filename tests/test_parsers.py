@@ -30,7 +30,9 @@ def test_idu_off():
     assert st.mode == "cool"
     assert st.fan == "sharp"
     assert st.target_temp == 20.0  # first "Ts", not the correction
-    assert st.room_temp == 23.0
+    assert st.room_temp == 23.0  # Tr is 194.0 (not in use) -> falls back to Ti
+    assert st.inlet_temp == 23.0
+    assert st.remote_temp is None
     assert st.thermo_on is False
     assert st.compressor_freq == 0
     assert st.alarm == 0
@@ -41,6 +43,14 @@ def test_idu_on():
     st = api.parse_idu_status((FIX / "idu_status_on.json").read_text())
     assert st.power is True
     assert st.compressor_freq == 80
+
+
+def test_idu_room_temp_from_remote_controller():
+    text = (FIX / "idu_status_on.json").read_text().replace('"Tr":"194.0"', '"Tr":"21.0"')
+    st = api.parse_idu_status(text)
+    assert st.room_temp == 21.0  # remote thermistor wins when valid
+    assert st.remote_temp == 21.0
+    assert st.inlet_temp == 23.0
 
 
 def test_odu():
