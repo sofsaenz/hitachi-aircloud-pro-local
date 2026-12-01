@@ -90,7 +90,9 @@ class IduState:
     mode: str | None  # cool/heat/fan/dry/auto
     fan: str | None  # weak/strong/sharp/auto
     target_temp: float | None  # Ts
-    room_temp: float | None  # Ti (inlet air)
+    room_temp: float | None  # Tr (remote controller) when valid, else Ti
+    inlet_temp: float | None  # Ti (inlet / return air at the unit)
+    remote_temp: float | None  # Tr (wired remote controller thermistor), None if not in use
     outlet_temp: float | None  # To
     coil_liquid_temp: float | None  # Tl
     coil_gas_temp: float | None  # Tg
@@ -158,8 +160,22 @@ def _to_int(v: Any, default: int = 0) -> int:
         return default
 
 
+# The gateway reports Tr as 194.0 when the remote-controller thermistor is not in use
+# (C8 = 00). Anything outside a plausible room range is treated as "no reading".
+_ROOM_TEMP_MIN = -20.0
+_ROOM_TEMP_MAX = 60.0
+
+
+def _valid_room_temp(v: float | None) -> float | None:
+    if v is None or not (_ROOM_TEMP_MIN <= v <= _ROOM_TEMP_MAX):
+        return None
+    return v
+
+
 def parse_idu_status(text: str) -> IduState:
     d = parse_gateway_json(text)
+    inlet = _to_float(d.get("Ti"))
+    remote = _valid_room_temp(_to_float(d.get("Tr")))
     mode_txt = str(d.get("Mode", "")).strip().lower()
     fan_txt = str(d.get("Rair", "")).strip().lower()
     return IduState(
@@ -167,7 +183,9 @@ def parse_idu_status(text: str) -> IduState:
         mode=MODE_TEXT_TO_MODE.get(mode_txt),
         fan=FAN_TEXT_TO_FAN.get(fan_txt),
         target_temp=_to_float(d.get("Ts")),
-        room_temp=_to_float(d.get("Ti")),
+        room_temp=remote if remote is not None else inlet,
+        inlet_temp=inlet,
+        remote_temp=remote,
         outlet_temp=_to_float(d.get("To")),
         coil_liquid_temp=_to_float(d.get("Tl")),
         coil_gas_temp=_to_float(d.get("Tg")),

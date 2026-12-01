@@ -123,6 +123,8 @@ class AirCloudClimate(AirCloudEntity, ClimateEntity):
             "alarm_code": st.alarm,
             "compressor_frequency": st.compressor_freq,
             "outlet_temperature": st.outlet_temp,
+            "inlet_temperature": st.inlet_temp,
+            "temperature_source": "remote_controller" if st.remote_temp is not None else "inlet",
             "unit_name": self.device.name,
             "capacity": st.capacity,
         }

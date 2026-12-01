@@ -34,6 +34,15 @@ IDU_SENSORS: tuple[AirCloudSensorDescription, ...] = (
         value_fn=lambda s: s.room_temp,
     ),
     AirCloudSensorDescription(
+        key="inlet_temperature",
+        translation_key="inlet_temperature",
+        device_class=SensorDeviceClass.TEMPERATURE,
+        state_class=SensorStateClass.MEASUREMENT,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda s: s.inlet_temp,
+    ),
+    AirCloudSensorDescription(
         key="outlet_temperature",
         translation_key="outlet_temperature",
         device_class=SensorDeviceClass.TEMPERATURE,

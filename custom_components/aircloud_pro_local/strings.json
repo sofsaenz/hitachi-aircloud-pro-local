@@ -42,6 +42,7 @@
   "entity": {
     "sensor": {
       "room_temperature": { "name": "Room temperature" },
+      "inlet_temperature": { "name": "Inlet air temperature" },
       "outlet_temperature": { "name": "Outlet air temperature" },
       "coil_liquid_temperature": { "name": "Coil liquid temperature" },
       "coil_gas_temperature": { "name": "Coil gas temperature" },

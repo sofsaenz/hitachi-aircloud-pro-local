@@ -44,6 +44,9 @@
       "room_temperature": {
         "name": "Temperatura ambiente"
       },
+      "inlet_temperature": {
+        "name": "Temperatura de aire de entrada"
+      },
       "outlet_temperature": {
         "name": "Temperatura de salida de aire"
       },

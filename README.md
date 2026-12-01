@@ -16,7 +16,8 @@ units on H-Link + one RAS-100HNCERW outdoor unit.
 | Entity | Per | Notes |
 |---|---|---|
 | `climate.<room>` | indoor unit | on/off, cool / heat / dry / fan-only, target temperature (16–30 °C, 1 °C steps), fan low / medium / high, current room temperature, hvac_action (cooling / heating / idle / off) |
-| `sensor.<room>_room_temperature` | indoor unit | inlet air temperature (`Ti`) |
+| `sensor.<room>_room_temperature` | indoor unit | room temperature: the wired remote's thermistor (`Tr`) when the unit uses it (function C8 = 01/02), otherwise the inlet air (`Ti`) |
+| `sensor.<room>_inlet_air_temperature` | indoor unit | diagnostic: return/inlet air at the unit (`Ti`) |
 | `sensor.<room>_compressor_frequency`, `..._outlet_air_temperature`, `..._alarm_code`, coil temps | indoor unit | diagnostic |
 | `binary_sensor.<room>_thermo_on`, `..._alarm` | indoor unit | thermostat demand / fault |
 | `sensor.outdoor_unit_odu_000_outdoor_temperature` | outdoor unit | ambient temperature (`Ta`) |
@@ -61,7 +62,7 @@ Reverse-engineered from the gateway's embedded web GUI. All requests go to
 |---|---|
 | Login | `POST mod=0&act=1&username=…&password=…` → session cookie |
 | Device list | `GET ?mod=1&act=11` → HTML rows `IDU-000…`, `ODU-000…` with description, address, model |
-| Indoor unit status | `GET ?mod=3&act=35&dev=<n>` → JSON: `Operation` ON/OFF, `Mode`, `Rair` (fan), `Ts` setpoint, `Ti` room temp, `To` outlet, `Therm`, `ALM`, `fd` (compressor Hz) … |
+| Indoor unit status | `GET ?mod=3&act=35&dev=<n>` → JSON: `Operation` ON/OFF, `Mode`, `Rair` (fan), `Ts` setpoint, `Ti` inlet air, `Tr` remote-controller temp (194.0 = not in use), `To` outlet, `Therm`, `ALM`, `fd` (compressor Hz) … |
 | Outdoor unit status | `GET ?mod=3&act=36&dev=<n>` → JSON: `Ta` ambient, `Td` discharge, `Pd`/`Ps` pressures (MPa), `H1` compressor Hz, `FANPower`, `Cycle`, `state`, `Alarm` |
 | Control | `POST mod=3&act=33&dev=<n>&OnOf=0|1&OpeM=<mode>&FanS=<fan>&Ts=<°C>` |
 
